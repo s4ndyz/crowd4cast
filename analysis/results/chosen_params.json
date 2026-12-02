@@ -16,7 +16,8 @@
       "min_samples_leaf": 1,
       "max_features": "sqrt"
     },
-    "_best": "rf"
+    "_dev_best": "rf",
+    "_best": "rf_resid"
   },
   "3h": {
     "ridge": {
@@ -35,6 +36,7 @@
       "min_samples_leaf": 1,
       "max_features": "sqrt"
     },
+    "_dev_best": "rf_resid",
     "_best": "rf_resid"
   },
   "24h": {
@@ -54,6 +56,7 @@
       "min_samples_leaf": 1,
       "max_features": "sqrt"
     },
+    "_dev_best": "rf_resid",
     "_best": "rf_resid"
   }
 }

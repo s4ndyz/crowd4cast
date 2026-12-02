@@ -45,6 +45,8 @@ pip install -r crowd4cast/analysis/requirements.txt
 cd crowd4cast/analysis
 python weather.py --end 2026-12-10        # optional: CSVs are committed
 python evaluate.py dev                    # development folds, ~3 min
+python evaluate.py check                  # test-window coverage only (no models, safe any time)
+python evaluate.py dryrun                 # test procedure on the last dev fold (dryrun_* files)
 python evaluate.py test                   # final held-out test (run once)
 python plots.py dev && python plots.py test
 ```

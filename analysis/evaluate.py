@@ -45,6 +45,9 @@ GRID = {
 ALL_GROUPS = list(D.FEATURE_GROUPS)
 ML = ["ridge", "ridge_resid", "rf", "rf_resid"]
 BASELINES = ["curve", "persistence"]
+# The proposed model, fixed before the test (12/1): rf_resid for every horizon. Dev picked rf for
+# 1h, but rf and rf_resid differ by ~0.1 pp there, and one model is simpler to report.
+PROPOSED = "rf_resid"
 
 
 def features(groups):
@@ -167,8 +170,8 @@ def run_dev(tables):
             va[name] = cv(name, chosen[h].get(name, {}))[0]["pred"].to_numpy()
         va["horizon"] = h
         preds_all.append(va)
-        best_ml = min(ML, key=lambda m: daily_scores(va, m).mean())
-        chosen[h]["_best"] = best_ml
+        chosen[h]["_dev_best"] = min(ML, key=lambda m: daily_scores(va, m).mean())   # for the record
+        best_ml = chosen[h]["_best"] = PROPOSED
         tests.append(paired_tests(va, best_ml, [m for m in BASELINES + ML if m != best_ml], rng).assign(horizon=h))
 
         # feature ablation: cumulative groups (rf) and leave-one-group-out (best model)
@@ -191,18 +194,22 @@ def run_dev(tables):
     (RES / "chosen_params.json").write_text(json.dumps(chosen, indent=2))
 
 
-def run_test(tables, force=False):
-    out = RES / "test_summary.csv"
-    if out.exists() and not force:
+def run_test(tables, force=False, window=TEST, prefix="test"):
+    out = RES / f"{prefix}_summary.csv"
+    if prefix == "test" and out.exists() and not force:
         raise SystemExit("Final test already run (results/test_summary.csv exists). Use --force only on purpose.")
     chosen = json.loads((RES / "chosen_params.json").read_text())
     rng = np.random.default_rng(SEED)
     preds_all, tests = [], []
     for h, df in tables.items():
         df = usable(df)
-        days = sorted(split(df, *TEST).date.unique())
+        days = sorted(split(df, *window).date.unique())
         if not days:
             raise SystemExit(f"No test-period data for {h}. Has the data been collected/pulled?")
+        miss = split(df, *window)[features(ALL_GROUPS)].isna().any()
+        if miss.any():
+            raise SystemExit(f"[{h}] missing features in the test window: {list(miss[miss].index)}. "
+                             "Refresh weather first: python weather.py --end <last test day + 1>")
         parts = []
         for day in days:                             # nightly refit on everything before `day`
             tr, te = df[df.date < day], df[df.date == day].copy()
@@ -214,22 +221,46 @@ def run_test(tables, force=False):
         best = chosen[h]["_best"]                    # fixed in dev, not re-picked on test
         tests.append(paired_tests(te, best, [m for m in BASELINES + ML if m != best], rng).assign(horizon=h))
     preds = pd.concat(preds_all)
-    preds.to_csv(RES / "test_predictions.csv", index=False)
-    pd.concat(tests).to_csv(RES / "test_tests.csv", index=False)
+    preds.to_csv(RES / f"{prefix}_predictions.csv", index=False)
+    pd.concat(tests).to_csv(RES / f"{prefix}_tests.csv", index=False)
     pd.concat([summarize(p, BASELINES + ML).assign(horizon=h) for h, p in preds.groupby("horizon", sort=False)]
               ).to_csv(out, index=False)
 
 
+def run_check(tables):
+    """Coverage of the test window WITHOUT fitting or scoring anything (safe before the test):
+    samples per day, how many have the typical curve, missing features, last target time."""
+    cols = features(ALL_GROUPS)
+    for h, df in tables.items():
+        t = split(df, *TEST)
+        if t.empty:
+            print(f"[{h}] no test-window rows yet"); continue
+        g = t.groupby("date")
+        rep = pd.DataFrame({"n": g.size(), "with_curve": g.typ_target.count(),
+                            "rows_missing_features": g.apply(lambda x: x[cols].isna().any(axis=1).sum()),
+                            "last_target": g.target.max().dt.strftime("%H:%M")})
+        print(f"\n[{h}] test window coverage"); print(rep.to_string())
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=["dev", "test"])
+    ap.add_argument("stage", choices=["dev", "test", "dryrun", "check"],
+                    help="dryrun = the test procedure on the last dev fold (11/18-11/20), files dryrun_*; "
+                         "check = test-window data coverage, no models")
     ap.add_argument("--data-dir", default=str(D.DATA_DIR))
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args()
     tables = D.build(a.data_dir)
-    run_dev(tables) if a.stage == "dev" else run_test(tables, a.force)
+    if a.stage == "check":
+        return run_check(tables)
+    if a.stage == "dev":
+        run_dev(tables)
+    elif a.stage == "dryrun":
+        run_test(tables, window=DEV_FOLDS[-1], prefix="dryrun")
+    else:
+        run_test(tables, a.force)
     pd.set_option("display.width", 200)
-    for f in (["dev_summary", "dev_tests"] if a.stage == "dev" else ["test_summary", "test_tests"]):
+    for f in (f"{a.stage}_summary", f"{a.stage}_tests"):
         print("\n==", f)
         print(pd.read_csv(RES / f"{f}.csv").round(3).to_string(index=False))
 
