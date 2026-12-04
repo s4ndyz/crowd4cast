@@ -774,3 +774,8 @@ fetched_at_utc,source,status,n_records,n_new_rows,error
 2026-12-03T11:43:07Z,day:ARC,error,0,0,0 usable records (format changed?)
 2026-12-03T11:43:07Z,day:CRCE,error,0,0,0 usable records (format changed?)
 2026-12-03T11:43:07Z,week:ARC,ok,97,0,
+2026-12-04T04:40:05Z,building,ok,2,2,
+2026-12-04T04:40:05Z,zones,ok,2,2,
+2026-12-04T04:40:05Z,day:ARC,ok,33,33,
+2026-12-04T04:40:05Z,day:CRCE,ok,31,31,
+2026-12-04T04:40:05Z,week:ARC,ok,97,0,
