@@ -114,13 +114,23 @@ def load_weather(kind):
 
 
 # ---- samples ------------------------------------------------------------------------------
-def build(data_dir=DATA_DIR, start=None, end=None):
-    """Return {horizon: DataFrame}. Columns: features, y, typ_target (baseline), persistence."""
+def build(data_dir=DATA_DIR, start=None, end=None, origin=None, y_extra=None):
+    """Return {horizon: DataFrame}. Columns: features, y, typ_target (baseline), persistence.
+
+    origin (app use): instead of one row per observed target, return one row per horizon for
+    the target origin + horizon (y is NaN if not observed yet; horizons whose target falls
+    outside opening hours are skipped). y_extra: readings to add, e.g. a live fetch.
+    """
     y = load_readings(data_dir)
+    if y_extra is not None:
+        y = y_extra.combine_first(y).sort_index()
     cal = load_calendar()
     closed = set(cal.loc[cal.flag == "closed", "date"])
     start = pd.Timestamp(start or y.index.min().normalize())
     end = pd.Timestamp(end or y.index.max().normalize())
+    if origin is not None:
+        origin = pd.Timestamp(origin)
+        end = max(end, (origin + max(HORIZONS.values())).normalize())
     grid = open_grid(start, end, closed)
     y = y.reindex(grid)                              # NaN = open but not captured
     typ = TypicalCurve(data_dir)
@@ -134,7 +144,9 @@ def build(data_dir=DATA_DIR, start=None, end=None):
     out = {}
     for hname, H in HORIZONS.items():
         rows = []
-        for t in grid[y.notna().values]:
+        targets = grid[y.notna().values] if origin is None else \
+            [origin + H] if (origin + H) in grid else []
+        for t in targets:
             o = t - H
             day_o = o.normalize()
             yo = y.get(o, np.nan)
@@ -145,7 +157,7 @@ def build(data_dir=DATA_DIR, start=None, end=None):
             w = wx["prev_day1" if hname == "24h" else "hist_forecast"]
             wt = w.loc[t.floor("h")] if t.floor("h") in w.index else None
             r = {
-                "target": t, "origin": o, "date": t.normalize(), "y": y[t],
+                "target": t, "origin": o, "date": t.normalize(), "y": y.get(t, np.nan),
                 "hour": t.hour + t.minute / 60, "dow": t.day_of_week, "is_weekend": int(t.day_of_week >= 5),
                 "academic_week": typ.academic_week(t),
                 "has_origin": int(not np.isnan(yo)),
@@ -162,6 +174,9 @@ def build(data_dir=DATA_DIR, start=None, end=None):
                 r[f] = int(t.normalize() in flags[f])
             rows.append(r)
         df = pd.DataFrame(rows)
+        if df.empty:
+            out[hname] = df
+            continue
         # fallbacks so every model sees complete inputs (documented in the report):
         #   no reading at origin -> assume "on the typical curve" (residual 0)
         df["resid_origin"] = df["resid_origin"].fillna(0.0)

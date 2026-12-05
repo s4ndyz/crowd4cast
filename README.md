@@ -15,6 +15,7 @@ Recreation site already publishes.
 | `analysis/weather.py` | Downloads hourly weather forecasts from Open-Meteo. |
 | `analysis/evaluate.py` | Hyperparameter search, rolling-origin validation, feature ablation, paired significance tests, final test. |
 | `analysis/plots.py` | Figures for the report. |
+| `analysis/app.ipynb` | The app (proof of concept): live 1h/3h/24h forecast with busy level, and a replay of a past moment vs what happened. |
 | `analysis/external/` | Weather CSVs and the hand-coded academic calendar. |
 | `analysis/results/`, `analysis/figures/` | Output tables and figures. |
 
