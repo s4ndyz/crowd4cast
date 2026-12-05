@@ -50,6 +50,8 @@ python evaluate.py check                  # test-window coverage only (no models
 python evaluate.py dryrun                 # test procedure on the last dev fold (dryrun_* files)
 python evaluate.py test                   # final held-out test (run once)
 python plots.py dev && python plots.py test
+python report_tables.py test             # markdown tables for the report
+# or, on freeze day: ./finalize.sh (pull, weather, check, test, plots, tables)
 ```
 
 `dataset.py` expects the data clone at `../../crowd4cast-data` (or pass `--data-dir`).
