@@ -383,3 +383,5 @@ fetched_at_utc,facility_id,name,description,last_updated_local,capacity_pct
 2026-12-07T05:45:01Z,3a9daeeb-94ec-4b4f-acf0-ce182291e189,Gym 4,Strength & Conditioning,2026-12-06T23:44:27,1.0
 2026-12-07T09:44:55Z,f7f41ee5-29c8-4409-86d3-5b24a3ea2a72,Gym 1,East Wing Basketball Courts,2026-12-07T03:44:01,1.0
 2026-12-07T09:44:55Z,3a9daeeb-94ec-4b4f-acf0-ce182291e189,Gym 4,Strength & Conditioning,2026-12-07T03:44:01,0.0
+2026-12-07T16:11:33Z,f7f41ee5-29c8-4409-86d3-5b24a3ea2a72,Gym 1,East Wing Basketball Courts,2026-12-07T10:11:18,2.0
+2026-12-07T16:11:33Z,3a9daeeb-94ec-4b4f-acf0-ce182291e189,Gym 4,Strength & Conditioning,2026-12-07T10:11:18,23.0
