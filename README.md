@@ -34,8 +34,30 @@ All evaluation data were collected by this project; no ML dataset is used.
 
 Known gaps: GitHub ran the 5-minute schedule only ~3-5 times a day, so until 2026-11-27 most
 days were captured only up to the last poll (usually 19:00-21:00). Missing evening
-intervals are treated as missing, never filled. Two closing-time runs were added on
-2026-11-27. The ARC was closed for fall break 2026-11-21 to 11-29.
+intervals are treated as missing, never filled. Closing-time runs were added on
+2026-11-27, but GitHub dropped most of them; from 2026-12-01 a local scheduled job (launchd) also
+collected at 22:40 / 23:15 / 23:45 and pushed to the `data` branch (commits marked "(local)"). The
+evening of 2026-11-30 (first test day) was lost. The ARC was closed for fall break 2026-11-21 to 11-29.
+
+The final test uses 2026-11-30 to 12-09; the data were frozen on 12-10. The GitHub collector kept
+running afterwards, but later rows do not change the results (each test day is predicted from
+earlier days only, and the weather CSVs are committed).
+
+## Results (final test, 11/30-12/9, run once)
+
+Daily MAE in percentage points of capacity (lower is better):
+
+| model | 1h | 3h | 24h |
+|---|---|---|---|
+| site's typical curve | 9.69 | 10.64 | 8.82 |
+| persistence | 6.51 | 12.91 | 7.14 |
+| ridge | 4.83 | 5.93 | 4.94 |
+| rf | 4.03 | 5.74 | 4.65 |
+| **rf_resid** (proposed) | 4.24 | 5.29 | 4.32 |
+
+rf_resid beats the typical curve at every horizon (paired Wilcoxon on daily MAE, Holm-corrected
+p <= 0.016); differences among the ML models are not significant. Full tables:
+`analysis/results/test_tables.md`, `analysis/results/dev_tables.md`.
 
 ## Reproduce
 

@@ -120,7 +120,8 @@ def example_day(pred, day=None, h="1h"):
                 fontsize=8, color=TEXT2)
     ax.set_xlabel("Hour of day")
     ax.set_ylabel("Occupancy (% of capacity)")
-    ax.legend(frameon=False, loc="upper left", fontsize=8.5)
+    ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(x.min(), 88), bbox_transform=ax.transData,
+              fontsize=8.5, borderaxespad=0)      # between the 90% and 60% labels
     ax.set_title(f"ARC on {pd.Timestamp(day):%a %b %-d}", loc="left", fontsize=10.5, color=TEXT)
     fig.savefig(FIG / f"{STAGE}_example_day.png")
 
