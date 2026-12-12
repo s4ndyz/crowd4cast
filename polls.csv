@@ -1178,3 +1178,8 @@ fetched_at_utc,source,status,n_records,n_new_rows,error
 2026-12-11T22:29:05Z,day:ARC,ok,20,0,
 2026-12-11T22:29:05Z,day:CRCE,ok,18,0,
 2026-12-11T22:29:05Z,week:ARC,ok,110,0,
+2026-12-12T04:40:04Z,building,ok,1,1,
+2026-12-12T04:40:04Z,zones,ok,2,2,
+2026-12-12T04:40:04Z,day:ARC,ok,32,12,
+2026-12-12T04:40:04Z,day:CRCE,ok,28,10,
+2026-12-12T04:40:04Z,week:ARC,ok,110,0,
