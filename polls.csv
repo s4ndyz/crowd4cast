@@ -1202,3 +1202,8 @@ fetched_at_utc,source,status,n_records,n_new_rows,error
 2026-12-12T08:22:13Z,zones,ok,2,2,
 2026-12-12T08:22:13Z,day:ARC,error,0,0,0 usable records (format changed?)
 2026-12-12T08:22:13Z,day:CRCE,error,0,0,0 usable records (format changed?)
+2026-12-12T11:21:41Z,building,ok,1,0,
+2026-12-12T11:21:41Z,zones,ok,2,2,
+2026-12-12T11:21:41Z,day:ARC,error,0,0,0 usable records (format changed?)
+2026-12-12T11:21:41Z,day:CRCE,error,0,0,0 usable records (format changed?)
+2026-12-12T11:21:41Z,week:ARC,ok,110,0,
